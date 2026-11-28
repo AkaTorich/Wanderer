@@ -1,0 +1,134 @@
+# Builds Wanderer for Windows, macOS and Linux; a tag v* also publishes the builds as a GitHub release.
+# Each package holds the plugin, the standalone app, the factory banks and the skins.
+name: Build
+
+on:
+  push:
+    tags: [ 'v*' ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Windows
+            os: windows-latest
+            package: Wanderer-Windows-x64.zip
+          - name: macOS
+            os: macos-15
+            package: Wanderer-macOS.zip
+          - name: Linux
+            os: ubuntu-22.04
+            package: Wanderer-Linux-x64.tar.gz
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+
+    steps:
+      - uses: actions/checkout@v7
+
+      # JUCE is not kept in this repository: the project builds against a JUCE folder beside it (OVK_LIBRARIES)
+      - name: JUCE
+        shell: bash
+        run: git clone --depth 1 --branch 8.0.15 https://github.com/juce-framework/JUCE.git libs/JUCE
+
+      - name: Linux packages
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential ninja-build libasound2-dev libjack-jackd2-dev \
+            libfreetype6-dev libfontconfig1-dev libx11-dev libxcomposite-dev libxcursor-dev libxext-dev \
+            libxinerama-dev libxrandr-dev libxrender-dev libgl1-mesa-dev libglu1-mesa-dev
+
+      - name: Ninja (macOS)
+        if: runner.os == 'macOS'
+        run: brew install ninja || true
+
+      - name: Configure (Windows)
+        if: runner.os == 'Windows'
+        run: cmake -S . -B build -A x64 -DOVK_LIBRARIES="${{ github.workspace }}/libs"
+
+      - name: Configure (macOS)
+        if: runner.os == 'macOS'
+        run: >
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DOVK_LIBRARIES="${{ github.workspace }}/libs"
+          -DCMAKE_OSX_ARCHITECTURES="arm64;x86_64" -DCMAKE_OSX_DEPLOYMENT_TARGET=10.13
+
+      - name: Configure (Linux)
+        if: runner.os == 'Linux'
+        run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DOVK_LIBRARIES="${{ github.workspace }}/libs"
+
+      - name: Build
+        run: cmake --build build --config Release --parallel 4 --target Wanderer_VST3 Wanderer_Standalone
+
+      - name: Package (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $out = "package/Wanderer"
+          New-Item -ItemType Directory -Force $out | Out-Null
+          Copy-Item build/Wanderer_artefacts/Release/Standalone/Wanderer.exe $out
+          Copy-Item -Recurse build/Wanderer_artefacts/Release/VST3/Wanderer.vst3 $out
+          Copy-Item -Recurse skins "$out/Skins"
+          Copy-Item -Recurse data/banks "$out/Banks"
+          Copy-Item LICENSE, README.md $out
+          Compress-Archive -Path $out -DestinationPath ${{ matrix.package }}
+
+      - name: Package (macOS)
+        if: runner.os == 'macOS'
+        run: |
+          out=package/Wanderer
+          mkdir -p "$out"
+          cp -R build/Wanderer_artefacts/Release/Standalone/Wanderer.app "$out/"
+          cp -R build/Wanderer_artefacts/Release/VST3/Wanderer.vst3 "$out/"
+          cp -R skins "$out/Skins"
+          cp -R data/banks "$out/Banks"
+          cp LICENSE README.md "$out/"
+          (cd package && ditto -c -k --sequesterRsrc --keepParent Wanderer "../${{ matrix.package }}")
+
+      - name: Package (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          out=package/Wanderer
+          mkdir -p "$out"
+          cp build/Wanderer_artefacts/Release/Standalone/Wanderer "$out/"
+          cp -R build/Wanderer_artefacts/Release/VST3/Wanderer.vst3 "$out/"
+          cp -R skins "$out/Skins"
+          cp -R data/banks "$out/Banks"
+          cp LICENSE README.md "$out/"
+          tar -czf "${{ matrix.package }}" -C package Wanderer
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ${{ matrix.package }}
+          path: ${{ matrix.package }}
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${{ github.ref_name }}" dist/* --repo "${{ github.repository }}" \
+            --title "Wanderer ${{ github.ref_name }}" --notes-file - <<'EOF'
+          Builds of Wanderer for Windows (VST3 + app), macOS (VST3 + app, universal) and Linux (VST3 + app).
+
+          Each package also holds the factory banks (`Banks`; the plugin carries them and writes them out by itself)
+          and the skins (`Skins`): copy the `Skins` folder into `Documents/Wanderer` and choose one under MASTER > Skin.
+
+          The builds are not signed. On macOS, after copying, allow them once:
+          `xattr -dr com.apple.quarantine Wanderer.app Wanderer.vst3`
+
+          Wanderer is free software under the GNU GPL v3; the source code is in this repository.
+          EOF
