@@ -2,7 +2,7 @@
 # Build: build.cmd (Windows, Visual Studio 2026, from a mapped drive: JUCE tools dislike Cyrillic paths).
 cmake_minimum_required(VERSION 3.22)
 
-project(Wanderer VERSION 0.1.0 LANGUAGES C CXX)
+project(Wanderer VERSION 0.1.2 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -67,21 +67,26 @@ function(wanderer_common target)
     endif()
 endfunction()
 
-# The plugin: a VST3 instrument and a standalone app. The side input is the mixer's EXTERNAL channel.
+# The plugin: a VST3 instrument, a standalone app and, on macOS, an Audio Unit. The side input is the mixer's EXTERNAL channel.
 if(EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/src/plugin/plugin_processor.cpp)
+    set(WANDERER_FORMATS VST3 Standalone)
+    if(APPLE)
+        list(APPEND WANDERER_FORMATS AU)
+    endif()
     juce_add_plugin(Wanderer
         PRODUCT_NAME "Wanderer"
         COMPANY_NAME "AkaTorich"
         BUNDLE_ID "com.ovk.wanderer"
         PLUGIN_MANUFACTURER_CODE Ovkx
         PLUGIN_CODE Wndr
-        FORMATS VST3 Standalone
+        FORMATS ${WANDERER_FORMATS}
         IS_SYNTH TRUE
         NEEDS_MIDI_INPUT TRUE
         NEEDS_MIDI_OUTPUT FALSE
         IS_MIDI_EFFECT FALSE
         EDITOR_WANTS_KEYBOARD_FOCUS FALSE
         VST3_CATEGORIES Instrument Synth
+        AU_MAIN_TYPE kAudioUnitType_MusicDevice
         COPY_PLUGIN_AFTER_BUILD FALSE)
     target_sources(Wanderer PRIVATE src/plugin/plugin_entry.cpp)
     wanderer_common(Wanderer)

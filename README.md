@@ -1,6 +1,6 @@
 # Wanderer
 
-Wanderer is a monophonic synthesizer: a VST3 plugin and a standalone app. Three oscillators with a continuously
+Wanderer is a monophonic synthesizer: a VST3 plugin, an Audio Unit (macOS) and a standalone app. Three oscillators with a continuously
 variable wave, noise, an external input, a mixer, two ladder filters, two envelopes, an LFO with sample-and-hold and
 two modulation busses. Its structure and front panel follow the manual of a classic rack analog synthesizer; the name
 and the mark are its own. The sound engine is built on the code of the Vital synthesizer (through the Corpuscular

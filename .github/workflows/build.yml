@@ -19,12 +19,15 @@ jobs:
           - name: Windows
             os: windows-latest
             package: Wanderer-Windows-x64.zip
+            targets: Wanderer_VST3 Wanderer_Standalone
           - name: macOS
             os: macos-15
             package: Wanderer-macOS.zip
+            targets: Wanderer_VST3 Wanderer_Standalone Wanderer_AU
           - name: Linux
             os: ubuntu-22.04
             package: Wanderer-Linux-x64.tar.gz
+            targets: Wanderer_VST3 Wanderer_Standalone
     name: ${{ matrix.name }}
     runs-on: ${{ matrix.os }}
 
@@ -63,7 +66,7 @@ jobs:
         run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DOVK_LIBRARIES="${{ github.workspace }}/libs"
 
       - name: Build
-        run: cmake --build build --config Release --parallel 4 --target Wanderer_VST3 Wanderer_Standalone
+        run: cmake --build build --config Release --parallel 4 --target ${{ matrix.targets }}
 
       - name: Package (Windows)
         if: runner.os == 'Windows'
@@ -85,6 +88,7 @@ jobs:
           mkdir -p "$out"
           cp -R build/Wanderer_artefacts/Release/Standalone/Wanderer.app "$out/"
           cp -R build/Wanderer_artefacts/Release/VST3/Wanderer.vst3 "$out/"
+          cp -R build/Wanderer_artefacts/Release/AU/Wanderer.component "$out/"
           cp -R skins "$out/Skins"
           cp -R data/banks "$out/Banks"
           cp LICENSE README.md "$out/"
@@ -122,13 +126,16 @@ jobs:
         run: |
           gh release create "${{ github.ref_name }}" dist/* --repo "${{ github.repository }}" \
             --title "Wanderer ${{ github.ref_name }}" --notes-file - <<'EOF'
-          Builds of Wanderer for Windows (VST3 + app), macOS (VST3 + app, universal) and Linux (VST3 + app).
+          Builds of Wanderer for Windows (VST3 + app), macOS (VST3 + Audio Unit + app, universal) and Linux (VST3 + app).
 
           Each package also holds the factory banks (`Banks`; the plugin carries them and writes them out by itself)
           and the skins (`Skins`): copy the `Skins` folder into `Documents/Wanderer` and choose one under MASTER > Skin.
 
           The builds are not signed. On macOS, after copying, allow them once:
-          `xattr -dr com.apple.quarantine Wanderer.app Wanderer.vst3`
+          `xattr -dr com.apple.quarantine Wanderer.app Wanderer.vst3 Wanderer.component`
+
+          Where they go on macOS: `Wanderer.vst3` into `~/Library/Audio/Plug-Ins/VST3`, `Wanderer.component` (Audio Unit,
+          for Logic Pro, GarageBand, Ableton Live) into `~/Library/Audio/Plug-Ins/Components`.
 
           Wanderer is free software under the GNU GPL v3; the source code is in this repository.
           EOF
