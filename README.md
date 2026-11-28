@@ -112,7 +112,7 @@ PNG files.
 
 | Path | What is there |
 |---|---|
-| `src/vital/` | taken from Vital and marked "Modified for Wanderer, 2026": the processing framework (`processor*`, `poly_*`, `utils`, `futils`), the half-band filters that bring the rate down (`iir_halfband_decimator.*`), the parameter table (`synth_parameters.*`); also Vital's envelope and ladder filter (`envelope.*`, `ladder_filter.*`, `synth_filter.*`, `one_pole_filter.h`), which the engine no longer uses |
+| `src/vital/` | taken from Vital and marked "Modified for Wanderer, 2026": the processing framework (`processor*`, `poly_*`, `utils`, `futils`), the half-band filters that bring the rate down (`iir_halfband_decimator.*`), the parameter table (`synth_parameters.*`). Nothing else of Vital is kept: its envelope, ladder filter, router and the rest are removed |
 | `src/engine/param_list.h` | **every parameter, once**: the table, the engine's numbers and the host's parameters are made from it; new ones go to the end |
 | `src/engine/calibration.h` | **every number of the sound**: the knob ranges from the manual and the depths set by ear; tune the sound here |
 | `src/engine/analog_oscillator.h` | the oscillator, its wave made as the instrument's waveshaping circuit makes it: a sawtooth folded at a point WAVE moves (triangle → sawtooth), then faded out while a comparator's pulse widens (→ square → narrow pulse); sync, FM |
@@ -125,7 +125,7 @@ PNG files.
 | `src/engine/engine.*` | the engine: keys, gates, envelopes, Pot Mapping, silence |
 | `src/plugin/` | the plugin: host parameters (`parameters.*`), the processor (`plugin_processor.*`), presets and the memory: banks without a fixed number or length (`presets.*`); `factory_presets.cpp` reads the factory banks from the bank files the plugin carries |
 | `data/banks/*.wandererbank` | **the factory banks**: ordinary bank files, one a bank, put into the plugin at build time. The number a file's name starts with is the bank's place in the row; the bank's name is inside the file. To change a factory sound: change it in the synth, Save Bank, put the file here under its name, build |
-| `tools/bank_recipes/` | the C++ recipes the first bank files were written from; not built and not read any more |
+| `tools/bank_recipes/` | the C++ recipes the first bank files were written from (not built and not read any more) and `glass_sand_rain.py`, which writes the Glass Sand Rain bank file |
 | `src/ui/layout.*` | where everything sits on the panel |
 | `src/ui/art.*` | the built-in look: the plate, the backlit lettering, knobs, switches, the display |
 | `src/ui/skin.*` | the look made of pictures: reading a skin folder, writing the template |
@@ -152,11 +152,13 @@ Single presets (`.wanderer`) and copies of banks go to files of your choice thro
 menu. A `Memory.wandererbank` left by an earlier version is not read any more; Load Bank brings it in as a bank.
 `Skins\` holds skins; `Arps\` holds saved arps (`.wandererarp`) and, in `Arps\MIDI`, the clips DRAG MIDI wrote. Settings (Quick Mode, Parameter Display, the chosen skin) are in `%APPDATA%\Wanderer\Wanderer.settings`.
 
-There are ten factory banks, 768 sounds: Bass, Rolling & Acid Bass, Lead, Hard Lead, Pluck & Keys, Pad & Strings,
+There are twelve factory banks, 1152 sounds: Bass, Rolling & Acid Bass, Lead, Hard Lead, Pluck & Keys, Pad & Strings,
 Effects, Percussion (sixty-four each), **Psy Leads** (128 more leads: full-on and goa leads, acid lines, leads run
-by the clock, FM, sync, vowels, whistles, the dark forest, hi-tech, stabs) and **Psy Effects** (128 more effects:
+by the clock, FM, sync, vowels, whistles, the dark forest, hi-tech, stabs), **Psy Effects** (128 more effects:
 risers, falls, sweeps, zaps, liquids, alien voices, alarms, glitches, rhythms run by the clock, drones, impacts,
-wobbles, chaos, weather, creatures, transitions). They are banks for psychedelic trance: rolling
+wobbles, chaos, weather, creatures, transitions), **Psy Effects 2** (128 more) and **Glass Sand Rain** (256
+effects in the manner of 2000s psytrance: zaps, bubbles, buzzers and the rest, each of glass, clean and ringing; of
+sand, noise and grit; of rain, wet and resonant). They are banks for psychedelic trance: rolling
 and acid basses, squelching, talking, sync and FM leads, plucks and blips for arpeggios, atmospheres and drones,
 risers, zaps and night-forest sounds, trance drums. Every sound is its own recipe (its own oscillators, filter,
 envelopes and modulation), not a version of another. `WandererTest --bank data\banks dir` plays them all once, evens
@@ -286,8 +288,7 @@ bus's amplifier rounds a large source, and the full swing of a bus. One thing th
 engine does not follow yet: a bus moves the pitch and the filter by the same amount per volt, while here the
 filter's swing is 5/3 of the pitch's (the factory sounds are tuned to that; changing it means retuning them).
 All of these are set by ear in `calibration.h`. From Vital the engine now uses the
-SIMD framework (`poly_float`, `Processor`), the half-band filters and the parameter table; `src/vital/envelope.*`,
-`ladder_filter.*`, `synth_filter.*`, `one_pole_filter.h` and `lookup_table.h` are no longer used by it.
+SIMD framework (`poly_float`, `Processor`), the half-band filters and the parameter table; nothing else of Vital is in `src/vital`.
 
 Set by ear, not taken from the manual or the schematics: the depths of the modulation busses, how hard the mixer
 drives the ladder, the glide time, the travel of KB CONT. AMNT (10 is one to one). All

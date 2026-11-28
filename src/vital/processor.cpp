@@ -1,4 +1,5 @@
 /* Copyright 2013-2019 Matt Tytel
+ * Modified for Wanderer, 2026.
  *
  * vital is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -16,8 +17,7 @@
 
 #include "processor.h"
 
-#include "feedback.h"
-#include "processor_router.h"
+// Wanderer: the router (and with it the feedback processor) is gone, a processor here is never owned by one
 
 namespace vital {
 
@@ -31,7 +31,6 @@ namespace vital {
 
     inputs_ = std::make_shared<std::vector<Input*>>();
     outputs_ = std::make_shared<std::vector<Output*>>();
-    router_ = nullptr;
 
     for (int i = 0; i < num_inputs; ++i)
       addInput();
@@ -72,8 +71,6 @@ namespace vital {
   }
 
   bool Processor::isPolyphonic() const {
-    if (router_)
-      return router_->isPolyphonic(this);
     return false;
   }
 
@@ -87,9 +84,6 @@ namespace vital {
     VITAL_ASSERT(inputs_->at(input_index));
 
     inputs_->at(input_index)->source = source;
-
-    if (router_)
-      router_->connect(this, source, input_index);
 
     numInputsChanged();
   }
@@ -166,9 +160,6 @@ namespace vital {
   }
 
   void Processor::unplug(const Output* source) {
-    if (router_)
-      router_->disconnect(this, source);
-
     for (unsigned int i = 0; i < inputs_->size(); ++i) {
       if (inputs_->at(i) && inputs_->at(i)->source == source)
         inputs_->at(i)->source = &Processor::null_source_;
@@ -177,10 +168,6 @@ namespace vital {
   }
 
   void Processor::unplug(const Processor* source) {
-    if (router_) {
-      for (int i = 0; i < source->numOutputs(); ++i)
-        router_->disconnect(this, source->output(i));
-    }
     for (unsigned int i = 0; i < inputs_->size(); ++i) {
       if (inputs_->at(i) && inputs_->at(i)->source->owner == source)
         inputs_->at(i)->source = &Processor::null_source_;
@@ -188,22 +175,8 @@ namespace vital {
     numInputsChanged();
   }
 
-  ProcessorRouter* Processor::getTopLevelRouter() const {
-    ProcessorRouter* top_level = nullptr;
-    ProcessorRouter* current_level = router_;
-
-    while (current_level) {
-      top_level = current_level;
-      current_level = current_level->router();
-    }
-    return top_level;
-  }
-
   void Processor::registerInput(Input* input) {
     inputs_->push_back(input);
-
-    if (router_ && input->source != &Processor::null_source_)
-      router_->connect(this, input->source, static_cast<int>(inputs_->size()) - 1);
   }
 
   Output* Processor::registerOutput(Output* output) {
@@ -216,9 +189,6 @@ namespace vital {
       inputs_->push_back(nullptr);
 
     inputs_->at(index) = input;
-
-    if (router_ && input->source != &Processor::null_source_)
-      router_->connect(this, input->source, index);
   }
 
   Output* Processor::registerOutput(Output* output, int index) {

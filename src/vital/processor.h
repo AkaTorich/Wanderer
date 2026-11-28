@@ -1,4 +1,5 @@
 /* Copyright 2013-2019 Matt Tytel
+ * Modified for Wanderer, 2026.
  *
  * vital is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -25,7 +26,6 @@
 namespace vital {
 
   class Processor;
-  class ProcessorRouter;
 
   struct Output {
     Output(int size = kMaxBufferSize, int max_oversample = 1) {
@@ -250,14 +250,7 @@ namespace vital {
 
       virtual void numInputsChanged() { }
 
-      // Sets the ProcessorRouter that will own this Processor.
-      force_inline void router(ProcessorRouter* router) { router_ = router; VITAL_ASSERT((Processor*)router != this); }
-
-      // Returns the ProcessorRouter that owns this Processor.
-      force_inline ProcessorRouter* router() const { return router_; }
-
-      // Returns the ProcessorRouter that owns this Processor.
-      ProcessorRouter* getTopLevelRouter() const;
+      // Wanderer: the router is gone, a processor here is never owned by one
 
       virtual void registerInput(Input* input, int index);
       virtual Output* registerOutput(Output* output, int index);
@@ -311,8 +304,6 @@ namespace vital {
 
       std::shared_ptr<std::vector<Input*>> inputs_;
       std::shared_ptr<std::vector<Output*>> outputs_;
-
-      ProcessorRouter* router_;
 
       static const Output null_source_;
 
