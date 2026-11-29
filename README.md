@@ -6,7 +6,21 @@ two modulation busses. Its structure and front panel follow the manual of a clas
 and the mark are its own. The sound engine is built on the code of the Vital synthesizer (through the Corpuscular
 fork), so Wanderer is free software under the GNU GPL v3 (see `LICENSE`).
 
-Version 0.1.0. Author of the changes: AkaTorich, 2026.
+Version 0.1.3. Author of the changes: AkaTorich, 2026.
+
+## Audio Unit on macOS
+
+Since v0.1.2 the macOS build has an Audio Unit version. Download `Wanderer-macOS.zip` from the
+[releases](https://github.com/AkaTorich/Wanderer/releases), copy `Wanderer.component` to
+`~/Library/Audio/Plug-Ins/Components`, then in Terminal:
+
+```
+xattr -cr ~/Library/Audio/Plug-Ins/Components/Wanderer.component
+codesign --force --deep --sign - ~/Library/Audio/Plug-Ins/Components/Wanderer.component
+```
+
+In Live: Settings > Plug-Ins, turn on Use Audio Units, hold Option and click Rescan. It appears under
+Plug-Ins > Audio Units > AkaTorich > Wanderer.
 
 ## The window's tabs
 
