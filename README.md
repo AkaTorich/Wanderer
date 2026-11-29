@@ -8,11 +8,28 @@ fork), so Wanderer is free software under the GNU GPL v3 (see `LICENSE`).
 
 Version 0.1.3. Author of the changes: AkaTorich, 2026.
 
-## Audio Unit on macOS
+## Install on macOS
 
-Since v0.1.2 the macOS build has an Audio Unit version. Download `Wanderer-macOS.zip` from the
-[releases](https://github.com/AkaTorich/Wanderer/releases), copy `Wanderer.component` to
-`~/Library/Audio/Plug-Ins/Components`, then in Terminal:
+The macOS build is universal (Intel and Apple silicon) and runs on macOS 10.13 and later, Sequoia included.
+Download `Wanderer-macOS.zip` from the [releases](https://github.com/AkaTorich/Wanderer/releases) and unpack it.
+The build is not notarized by Apple, so after copying each part the quarantine mark has to be cleared in Terminal.
+
+### VST3
+
+Copy `Wanderer.vst3` to `~/Library/Audio/Plug-Ins/VST3`, then:
+
+```
+xattr -cr ~/Library/Audio/Plug-Ins/VST3/Wanderer.vst3
+codesign --force --deep --sign - ~/Library/Audio/Plug-Ins/VST3/Wanderer.vst3
+```
+
+In Live: Settings > Plug-Ins, turn on Use VST3 Plug-In System Folders, hold Option and click Rescan. Holding
+Option matters: Live remembers a plugin that failed its first scan and does not try it again on a plain rescan.
+
+### Audio Unit
+
+Since v0.1.2 there is an Audio Unit version; use it if the VST3 does not show up in your host. Copy
+`Wanderer.component` to `~/Library/Audio/Plug-Ins/Components`, then:
 
 ```
 xattr -cr ~/Library/Audio/Plug-Ins/Components/Wanderer.component
@@ -21,6 +38,22 @@ codesign --force --deep --sign - ~/Library/Audio/Plug-Ins/Components/Wanderer.co
 
 In Live: Settings > Plug-Ins, turn on Use Audio Units, hold Option and click Rescan. It appears under
 Plug-Ins > Audio Units > AkaTorich > Wanderer.
+
+### Standalone
+
+Copy `Wanderer.app` to Applications, then:
+
+```
+xattr -cr /Applications/Wanderer.app
+```
+
+### If the plugin still does not appear in Live
+
+Look at what Live wrote about it during the scan and attach the lines to an issue:
+
+```
+grep -i wanderer ~/Library/Preferences/Ableton/Live\ 12*/Log.txt
+```
 
 ## The window's tabs
 
