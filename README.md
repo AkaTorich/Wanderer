@@ -8,7 +8,7 @@ Matt Tytel, through the Corpuscular fork), so Wanderer is free software under th
 of presets with its PRESETS tab and the look made of pictures are shared by the synths of the line (Lyserginum,
 Wanderer, Expanse, Polaris).
 
-Version 0.1.3. Author of the changes: AkaTorich, 2026.
+Version 0.1.4. Author of the changes: AkaTorich, 2026.
 
 ## The window's tabs
 
