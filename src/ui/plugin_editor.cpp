@@ -9,12 +9,27 @@ namespace wanderer
     namespace
     {
         constexpr float kMinScale = 0.6f, kMaxScale = 1.6f;
+        constexpr int kMessageTicks = 30;   // how long the strip shows a message of the PRESETS tab: 2 s
+
+        // The ARP tab: the processor's sequencer, its patterns in Documents\Wanderer\Arps, the panel's lettering
+        arpeggiator::Host arpHostFor (WandererProcessor& p, const Art& art)
+        {
+            arpeggiator::Host host;
+            host.sequencer = &p.arp();
+            host.dataFolder = dataFolder();
+            host.extension = ".wandererarp";
+            host.colours = tab::arpColours();
+            host.font = [&art] (float height) { return art.panelFont (height); };
+            return host;
+        }
     }
 
     WandererEditor::WandererEditor (WandererProcessor& p)
         : AudioProcessorEditor (p), processor (p), menu (p, *this), display (*this),
-          arp (p, *this), presets (p, *this, menu)
+          arp (arpHostFor (p, panelArt)),
+          presets (p, presetmenu::Look { tab::presetColours(), [this] (float height) { return panelArt.panelFont (height); } })
     {
+        seenMessages = processor.messages;
         setOpaque (true);
         lightNow = readLight();
 
@@ -127,9 +142,7 @@ namespace wanderer
     bool WandererEditor::exportSkinTemplate (juce::String& writtenTo)
     {
         // a new folder each time: a template never overwrites pictures already redrawn
-        auto folder = Skin::skinsFolder().getChildFile ("Template");
-        for (int n = 2; folder.exists(); ++n)
-            folder = Skin::skinsFolder().getChildFile ("Template " + juce::String (n));
+        const auto folder = skinlib::newTemplateFolder (dataFolder());
         writtenTo = folder.getFileName();
         return exportSkin (panelArt, folder);
     }
@@ -207,6 +220,12 @@ namespace wanderer
                  strip.getHeight() - 2.0f * scale };
     }
 
+    juce::Rectangle<float> WandererEditor::messageArea() const
+    {
+        const float left = tabArea (kNumTabs - 1).getRight() + 20.0f * scale;
+        return { left, strip.getY(), juce::jmax (0.0f, strip.getRight() - 14.0f * scale - left), strip.getHeight() };
+    }
+
     void WandererEditor::showTab (int tab)
     {
         tabShown = juce::jlimit (0, (int) kNumTabs - 1, tab);
@@ -258,6 +277,11 @@ namespace wanderer
             g.setColour (shown ? tab::kText : tab::kValue.withMultipliedAlpha (0.7f));
             g.setFont (panelArt.panelFont (11.5f * scale).withExtraKerningFactor (0.12f));
             g.drawText (tabName (index), area, juce::Justification::centred, false);
+        }
+        if (messageTicks > 0)
+        {
+            g.setColour (tab::kActive);
+            g.drawText (processor.message.toUpperCase(), messageArea(), juce::Justification::centredRight, true);
         }
 
         if (tabShown != kTabSynth)
@@ -350,6 +374,18 @@ namespace wanderer
             knob->sync();
         for (auto* lever : levers)
             lever->sync();
+
+        // a message of the PRESETS tab: on the display (as the instrument says it) and on the strip's right end,
+        // which is in sight on every tab, for two seconds
+        if (processor.messages != seenMessages)
+        {
+            seenMessages = processor.messages;
+            messageTicks = kMessageTicks;
+            menu.say (processor.message);
+            repaint (messageArea().getSmallestIntegerContainer());
+        }
+        else if (messageTicks > 0 && --messageTicks == 0)
+            repaint (messageArea().getSmallestIntegerContainer());
 
         menu.tick();
         display.show (menu.text());

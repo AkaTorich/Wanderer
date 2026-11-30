@@ -23,11 +23,13 @@
 //     <light id="midi" x= y= w= h=/>                        the lamps (panel edit master midi lfo external)
 //   </skin>
 // Anything left out keeps the built-in look's place or drawing.
+// This form is Wanderer's own (the first of the line); reading the pictures, the folder of skins, noticing a file
+// written again and writing a template's pictures are Code\Libraries\SkinLibrary's, the same for every synth.
 #pragma once
 
 #include "layout.h"
 
-#include <juce_gui_basics/juce_gui_basics.h>
+#include "skinlib/skin_file.h"
 
 #include <map>
 
@@ -38,13 +40,7 @@ namespace wanderer::ui
     // A rectangle on the panel, in the skin's units
     using Place = juce::Rectangle<float>;
 
-    struct Picture
-    {
-        juce::Image image;
-        int frames = 1;
-
-        bool valid() const { return image.isValid(); }
-    };
+    using Picture = skinlib::Picture;
 
     struct Skin
     {
@@ -72,7 +68,7 @@ namespace wanderer::ui
         static juce::File skinsFolder();                // Documents\Wanderer\Skins
         static juce::StringArray available();           // the folders there that hold a skin.xml
         // Changes when a file of the skin is written again: the window then reads the skin anew
-        static juce::int64 stampOf (const juce::File& folder);
+        static juce::int64 stampOf (const juce::File& folder)   { return skinlib::stampOf (folder); }
     };
 
     // The built-in look's places, in window units (the rack ear included)

@@ -18,17 +18,21 @@ if(WANDERER_FONTS)
     juce_add_binary_data(WandererFonts HEADER_NAME WandererFonts.h NAMESPACE wandererfonts SOURCES ${WANDERER_FONTS})
 endif()
 
-# The scale library of the Melody Atoms generators (data/scales.json), read by src/melody_atoms/MusicData.cpp,
-# and the factory banks (data/banks/*.wandererbank), read by src/plugin/factory_presets.cpp
+# The factory banks (data/banks/*.wandererbank), read by src/plugin/presets.cpp and written to
+# Documents\Wanderer\Banks (Code\Libraries\PresetMenu)
 file(GLOB WANDERER_BANKS CONFIGURE_DEPENDS data/banks/*.wandererbank)
-juce_add_binary_data(WandererData SOURCES data/scales.json ${WANDERER_BANKS})
+juce_add_binary_data(WandererBanks HEADER_NAME WandererBanks.h NAMESPACE wandererbanks SOURCES ${WANDERER_BANKS})
+
+# The libraries the synths of the line share, one copy each in Code\Libraries: the ARP tab, the presets' memory and
+# the PRESETS tab, the look made of pictures
+add_subdirectory(${OVK_LIBRARIES}/Arpeggiator ${CMAKE_BINARY_DIR}/Arpeggiator)
+add_subdirectory(${OVK_LIBRARIES}/PresetMenu ${CMAKE_BINARY_DIR}/PresetMenu)
+add_subdirectory(${OVK_LIBRARIES}/SkinLibrary ${CMAKE_BINARY_DIR}/SkinLibrary)
 
 # Code shared by the plugin and the test program:
 #   src/vital         what is taken from Vital (framework, half-band filters, parameter table)
 #   src/engine        the new sound code (oscillators, mixer, the two filters, modulation busses, the voice)
-#   src/arp           the ARP tab's sequencer (from Corpuscular)
-#   src/melody_atoms  the Melody Atoms melody generators (copied from Corpuscular as they are)
-#   src/plugin        the plugin: parameters, presets, banks
+#   src/plugin        the plugin: parameters, presets' form, the processor
 #   src/ui            the window
 file(GLOB_RECURSE WANDERER_SOURCES CONFIGURE_DEPENDS src/*.cpp)
 list(REMOVE_ITEM WANDERER_SOURCES ${CMAKE_CURRENT_SOURCE_DIR}/src/plugin/plugin_entry.cpp)
@@ -56,7 +60,7 @@ function(wanderer_common target)
     target_sources(${target} PRIVATE ${WANDERER_SOURCES})
     target_include_directories(${target} PRIVATE src)
     target_compile_definitions(${target} PRIVATE ${WANDERER_DEFINES})
-    target_link_libraries(${target} PRIVATE ${WANDERER_MODULES} WandererData
+    target_link_libraries(${target} PRIVATE ${WANDERER_MODULES} WandererBanks Arpeggiator PresetMenu SkinLibrary
         juce::juce_recommended_config_flags juce::juce_recommended_lto_flags)
     if(WANDERER_FONTS)
         target_link_libraries(${target} PRIVATE WandererFonts)

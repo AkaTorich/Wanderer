@@ -86,7 +86,7 @@ namespace wanderer::test
             Sound sound;
             sound.sampleRate = kRate;
             engine.prepare (kRate);
-            engine.setPatch (preset.values);
+            engine.setPatch (patchOf (preset));
             engine.setTransport (true, 0.0, 145.0);
             engine.noteOn (note, 0.8f);
             render (engine, sound, kHold);
@@ -114,7 +114,7 @@ namespace wanderer::test
                 Sound longer;
                 longer.sampleRate = kRate;
                 slow.prepare (kRate);
-                slow.setPatch (preset.values);
+                slow.setPatch (patchOf (preset));
                 slow.setTransport (true, 0.0, 145.0);
                 slow.noteOn (note, 0.8f);
                 render (slow, longer, 7.0);

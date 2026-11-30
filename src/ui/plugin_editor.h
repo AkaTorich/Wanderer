@@ -1,15 +1,17 @@
-// Wanderer: the window. A strip of three tabs over everything: SYNTH (the front panel), ARP (arp_page.h) and
-// PRESETS (preset_page.h). The front panel is one still picture, with the moving parts as small opaque components
+// Wanderer: the window. A strip of three tabs over everything: SYNTH (the front panel), ARP and PRESETS (the
+// libraries' tabs: Code\Libraries\Arpeggiator, Code\Libraries\PresetMenu); the strip's right end shows the PRESETS
+// tab's messages. The front panel is one still picture, with the moving parts as small opaque components
 // over it; a timer (15 times a second) only compares values and repaints what changed.
 // The panel's look is the built-in one (art.cpp) or a skin: a folder of pictures (skin.h).
 #pragma once
 
-#include "arp_page.h"
 #include "controls.h"
 #include "menu.h"
-#include "preset_page.h"
 #include "skin.h"
 #include "plugin/plugin_processor.h"
+
+#include "arpeggiator/arp_page.h"
+#include "presetmenu/preset_page.h"
 
 namespace wanderer
 {
@@ -30,8 +32,8 @@ namespace wanderer
         void showTab (int tab);
         int shownTab() const { return tabShown; }
         juce::Rectangle<float> tabArea (int tab) const;         // a tab's place on the strip, in the window's pixels
-        ui::ArpPage& arpPage() { return arp; }
-        ui::PresetPage& presetPage() { return presets; }
+        arpeggiator::ArpPage& arpPage() { return arp; }
+        presetmenu::PresetPage& presetPage() { return presets; }
 
         // For the checks: press a button under the display, read the display, put a skin on
         void pressButton (int button);
@@ -94,10 +96,12 @@ namespace wanderer
         int midiTicks = 0;
 
         // the other two tabs, each over the whole panel while it is shown
-        ui::ArpPage arp;
-        ui::PresetPage presets;
+        arpeggiator::ArpPage arp;
+        presetmenu::PresetPage presets;
         int tabShown = ui::kTabSynth;
         juce::Rectangle<float> strip;       // the tab strip, in the window's pixels
+        juce::Rectangle<float> messageArea() const;     // the strip's right end
+        int seenMessages = 0, messageTicks = 0;         // the PRESETS tab's message: shown for two seconds
 
         juce::PopupMenu choiceMenu (int param);
         juce::PopupMenu placesMenu (std::function<void (int)> chosen, int ticked) const;

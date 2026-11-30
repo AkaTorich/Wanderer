@@ -54,7 +54,7 @@ namespace wanderer::test
         auto& arp = editor.arpPage();
         auto& sequencer = processor.arp();
         const char* const modes[] = { "PSY ARP", "ARP", "ARP STYLED", "BASS", "PAD" };
-        for (int mode = 0; mode < ui::ArpPage::kNumModes; ++mode)
+        for (int mode = 0; mode < arpeggiator::ArpPage::kNumModes; ++mode)
         {
             arp.setMode (mode);
             arp.generate();
@@ -69,7 +69,7 @@ namespace wanderer::test
         }
 
         // ---- the sequencer plays the synth from a held key, and stops with it
-        arp.setMode (ui::ArpPage::kPsyArp);
+        arp.setMode (arpeggiator::ArpPage::kPsyArp);
         arp.generate();
         {
             check (run (processor, {}, 0.3) == 0.0f, "ARP off, no key: silence");
@@ -123,10 +123,10 @@ namespace wanderer::test
         // ---- saved arps and MIDI clips, in the checks' own folder
         if (folder != juce::File())
         {
-            const auto file = folder.getChildFile (juce::String ("check") + ArpSequencer::kExtension);
+            const auto file = folder.getChildFile ("check.wandererarp");
             const auto saved = sequencer.getNotes();
             check (arp.saveArpTo (file) && file.existsAsFile(), "SAVE writes the arp to a file");
-            arp.setMode (ui::ArpPage::kBass);
+            arp.setMode (arpeggiator::ArpPage::kBass);
             arp.generate();
             arp.loadFile (file);
             check (sequencer.getNotes().size() == saved.size() && arp.roll().getNotes().size() == saved.size(),
@@ -151,7 +151,7 @@ namespace wanderer::test
         check (processor.presetNumber() == place && processor.presetName() == memory.get (place).name,
                "PRESETS: a click on a place loads it (" + processor.presetName() + ")");
         bool cellsApart = true;
-        for (int i = 0; i + 1 < ui::PresetPage::kPageSize; ++i)
+        for (int i = 0; i + 1 < presetmenu::PresetPage::kPageSize; ++i)
             cellsApart = cellsApart && ! presets.placeBounds (i).intersects (presets.placeBounds (i + 1));
         check (cellsApart, "PRESETS: the sixty-four places of a page do not overlap");
 

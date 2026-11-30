@@ -13,16 +13,7 @@ namespace wanderer::ui
 
         juce::Image read (const juce::File& folder, const juce::String& name)
         {
-            if (name.isEmpty())
-                return {};
-            const auto file = folder.getChildFile (name);
-            if (! file.existsAsFile())
-                return {};
-            // kept as plain memory pictures: nothing of a skin lives in the graphics card
-            auto image = juce::ImageFileFormat::loadFrom (file);
-            if (image.isValid())
-                image = juce::SoftwareImageType().convert (image);
-            return image;
+            return skinlib::readImage (folder, name);
         }
 
         // A place written as its centre and size
@@ -45,22 +36,13 @@ namespace wanderer::ui
 
         bool save (const juce::Image& image, const juce::File& file)
         {
-            file.deleteFile();
-            juce::FileOutputStream stream (file);
-            return stream.openedOk() && juce::PNGImageFormat().writeImageToStream (image, stream);
+            return skinlib::savePng (image, file);
         }
 
-        // A picture of one moving part, four pixels to a unit, on a clear ground
-        template <typename Draw>
-        juce::Image drawn (float w, float h, Draw&& draw)
+        // A picture of one moving part, four pixels to a unit, on a clear ground; `draw` gets the part's area
+        juce::Image drawn (float w, float h, const std::function<void (juce::Graphics&, juce::Rectangle<float>)>& draw)
         {
-            constexpr float density = 4.0f;
-            juce::Image image (juce::Image::ARGB, juce::roundToInt (w * density), juce::roundToInt (h * density), true,
-                               juce::SoftwareImageType());
-            juce::Graphics g (image);
-            g.addTransform (juce::AffineTransform::scale (density));
-            draw (g, juce::Rectangle<float> (0.0f, 0.0f, w, h));
-            return image;
+            return skinlib::drawn (w, h, 4.0f, [&] (juce::Graphics& g) { draw (g, juce::Rectangle<float> (0.0f, 0.0f, w, h)); });
         }
     }
 
@@ -103,25 +85,12 @@ namespace wanderer::ui
 
     juce::File Skin::skinsFolder()
     {
-        return dataFolder().getChildFile ("Skins");
+        return skinlib::skinsFolder (dataFolder());
     }
 
     juce::StringArray Skin::available()
     {
-        juce::StringArray names;
-        for (const auto& folder : skinsFolder().findChildFiles (juce::File::findDirectories, false))
-            if (folder.getChildFile ("skin.xml").existsAsFile())
-                names.add (folder.getFileName());
-        names.sort (true);
-        return names;
-    }
-
-    juce::int64 Skin::stampOf (const juce::File& folder)
-    {
-        juce::int64 stamp = 0;
-        for (const auto& file : folder.findChildFiles (juce::File::findFiles, false))
-            stamp += file.getLastModificationTime().toMilliseconds() + file.getSize();
-        return stamp;
+        return skinlib::available (dataFolder());
     }
 
     std::unique_ptr<Skin> Skin::load (const juce::File& folder)

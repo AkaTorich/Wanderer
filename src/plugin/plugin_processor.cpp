@@ -24,18 +24,18 @@ namespace wanderer
           reader (apvts)
     {
         // the panel starts on the first memory place
-        const Preset& first = memory->get (0);
+        const Preset& first = store->get (0);
         name = first.name;
         for (int i = 0; i < kNumParams; ++i)
             if (storedInPreset (i))
                 if (auto* parameter = apvts.getParameter (paramId (i)))
                     parameter->setValueNotifyingHost (parameter->convertTo0to1 (first.values[(size_t) i]));
-        memory->addListener (this);
+        store->addListener (this);
     }
 
     WandererProcessor::~WandererProcessor()
     {
-        memory->removeListener (this);
+        store->removeListener (this);
         cancelPendingUpdate();
     }
 
@@ -48,7 +48,7 @@ namespace wanderer
             index += by;
         else if (index >= at)
             index = at;
-        presetIndex.store (juce::jlimit (0, juce::jmax (0, memory->size() - 1), index));
+        presetIndex.store (juce::jlimit (0, juce::jmax (0, store->size() - 1), index));
     }
 
     void WandererProcessor::prepareToPlay (double sampleRate, int maximumExpectedSamplesPerBlock)
@@ -195,13 +195,13 @@ namespace wanderer
 
     void WandererProcessor::setCurrentProgram (int index)
     {
-        if (juce::isPositiveAndBelow (index, memory->size()))
+        if (juce::isPositiveAndBelow (index, store->size()))
             loadPreset (index);
     }
 
     const juce::String WandererProcessor::getProgramName (int index)
     {
-        return memory->get (index).name;
+        return store->get (index).name;
     }
 
     juce::String WandererProcessor::presetName() const
@@ -220,7 +220,8 @@ namespace wanderer
     {
         Preset sound;
         sound.name = presetName();
-        sound.values = reader.read();
+        const Patch patch = reader.read();
+        sound.values.assign (patch.begin(), patch.end());
         return sound;
     }
 
@@ -234,7 +235,7 @@ namespace wanderer
 
     bool WandererProcessor::panelEdited() const
     {
-        const Preset& stored = memory->get (presetIndex.load());
+        const Preset& stored = store->get (presetIndex.load());
         for (int i = 0; i < kNumParams; ++i)
             if (storedInPreset (i) && std::abs (stored.values[(size_t) i] - reader.get (i)) > 1.0e-4f)
                 return true;
@@ -243,7 +244,7 @@ namespace wanderer
 
     void WandererProcessor::loadPreset (int index)
     {
-        if (! juce::isPositiveAndBelow (index, memory->size()))
+        if (! juce::isPositiveAndBelow (index, store->size()))
             return;
         if (panelEdited())
         {
@@ -251,21 +252,21 @@ namespace wanderer
             hasLast = true;
         }
         presetIndex.store (index);
-        applySound (memory->get (index));
+        applySound (store->get (index));
     }
 
     void WandererProcessor::savePreset (int index)
     {
-        if (! juce::isPositiveAndBelow (index, memory->size()))
+        if (! juce::isPositiveAndBelow (index, store->size()))
             return;
-        memory->set (index, panelSound());
+        store->set (index, panelSound());
         presetIndex.store (index);
         updateHostDisplay (ChangeDetails().withProgramChanged (true));
     }
 
     int WandererProcessor::saveNewPreset (int bank)
     {
-        const int index = memory->add (bank, panelSound());
+        const int index = store->add (bank, panelSound());
         presetIndex.store (index);
         updateHostDisplay (ChangeDetails().withProgramChanged (true));
         return index;
@@ -291,9 +292,9 @@ namespace wanderer
     {
         auto tree = apvts.copyState();
         // the place in use by its bank and its number there: the row's own count moves as banks grow
-        const auto place = memory->where (presetIndex.load());
+        const auto place = store->where (presetIndex.load());
         tree.setProperty ("presetNumber", presetIndex.load(), nullptr);
-        tree.setProperty ("presetBank", memory->bankName (place.bank), nullptr);
+        tree.setProperty ("presetBank", store->bankName (place.bank), nullptr);
         tree.setProperty ("presetPlace", place.place, nullptr);
         tree.setProperty ("presetName", presetName(), nullptr);
         if (auto xml = tree.createXml())
@@ -317,11 +318,11 @@ namespace wanderer
             }
             const auto tree = juce::ValueTree::fromXml (*xml);
             int index = (int) tree.getProperty ("presetNumber", 0);
-            const int bank = memory->findBank (tree.getProperty ("presetBank", juce::String()).toString());
-            if (bank >= 0 && memory->bankSize (bank) > 0)
-                index = memory->indexOf (bank, (int) tree.getProperty ("presetPlace", 0));
-            presetIndex.store (juce::jlimit (0, juce::jmax (0, memory->size() - 1), index));
-            setPresetName (tree.getProperty ("presetName", memory->get (presetIndex.load()).name).toString());
+            const int bank = store->findBank (tree.getProperty ("presetBank", juce::String()).toString());
+            if (bank >= 0 && store->bankSize (bank) > 0)
+                index = store->indexOf (bank, (int) tree.getProperty ("presetPlace", 0));
+            presetIndex.store (juce::jlimit (0, juce::jmax (0, store->size() - 1), index));
+            setPresetName (tree.getProperty ("presetName", store->get (presetIndex.load()).name).toString());
             apvts.replaceState (tree);
         }
     }

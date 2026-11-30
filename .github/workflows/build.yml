@@ -39,6 +39,15 @@ jobs:
         shell: bash
         run: git clone --depth 1 --branch 8.0.15 https://github.com/juce-framework/JUCE.git libs/JUCE
 
+      # The libraries the synths of the line share (the ARP tab, the presets' memory and the PRESETS tab, the skins),
+      # each a repository of its own, beside JUCE
+      - name: Shared libraries
+        shell: bash
+        run: |
+          for L in Arpeggiator PresetMenu SkinLibrary; do
+            git clone --depth 1 "https://github.com/AkaTorich/$L.git" "libs/$L"
+          done
+
       - name: Linux packages
         if: runner.os == 'Linux'
         run: |

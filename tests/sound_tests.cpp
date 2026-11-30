@@ -855,7 +855,7 @@ namespace wanderer::test
             {
                 Engine engine;
                 engine.prepare (kRate);
-                engine.setPatch (bank[(size_t) i].values);
+                engine.setPatch (patchOf (bank[(size_t) i]));
                 for (int note : { 45, 57, 52, 60 })
                 {
                     engine.noteOn (note, 0.9f);
