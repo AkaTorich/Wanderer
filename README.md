@@ -8,7 +8,7 @@ Matt Tytel, through the Corpuscular fork), so Wanderer is free software under th
 of presets with its PRESETS tab and the look made of pictures are shared by the synths of the line (Lyserginum,
 Wanderer, Expanse, Polaris).
 
-Version 0.1.4. Author of the changes: AkaTorich, 2026.
+Version 0.1.5. Author of the changes: AkaTorich, 2026.
 
 ## The window's tabs
 
@@ -29,8 +29,9 @@ A strip over the panel switches three tabs:
     their strength. Wheel, Shift+wheel, Ctrl+wheel, Alt+wheel scroll and zoom; Delete, Ctrl+A/C/V/D/Z/Y and the
     arrows work on the selection.
   - The synth has one voice: of the notes of a chord (PAD) it plays the one its Keyboard Mode picks.
-  - The pattern is kept with the project and in its own files, not in the presets: changing the sound leaves the
-    melody playing.
+  - The pattern is kept with the project, in its own files and in the presets you save, with its ON and LATCH, so a
+    preset handed to someone plays the same melody. The factory presets carry none: trying them leaves the melody
+    playing.
 - **PRESETS**: the memory. It is a row of banks, each as long as the presets put into it: neither the number of
   banks nor the length of a bank is fixed. The banks stand down the left (the wheel scrolls the list), the shown
   bank's places in four columns, sixty-four to a page, the pages under them (the wheel turns them). A click on a

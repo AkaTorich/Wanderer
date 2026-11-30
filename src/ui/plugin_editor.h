@@ -102,6 +102,7 @@ namespace wanderer
         juce::Rectangle<float> strip;       // the tab strip, in the window's pixels
         juce::Rectangle<float> messageArea() const;     // the strip's right end
         int seenMessages = 0, messageTicks = 0;         // the PRESETS tab's message: shown for two seconds
+        int seenArpLoads = 0;                           // a preset brought the ARP tab's pattern
 
         juce::PopupMenu choiceMenu (int param);
         juce::PopupMenu placesMenu (std::function<void (int)> chosen, int ticked) const;

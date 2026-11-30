@@ -2,6 +2,8 @@
 
 #include "parameters.h"
 
+#include "arpeggiator/arp_sequencer.h"
+
 #include "WandererBanks.h"
 
 #include <algorithm>
@@ -25,6 +27,8 @@ namespace wanderer
             format.presetExtension = kPresetExtension;
             format.nameLength = kNameLength;
             format.initName = "Default PROG";
+            // beside the values a preset keeps the ARP tab whole
+            format.extraTag = arpeggiator::ArpSequencer::kXmlTag;
             const Patch init = defaultPatch();
             for (int i = 0; i < kNumParams; ++i)
             {

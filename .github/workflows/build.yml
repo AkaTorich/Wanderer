@@ -137,6 +137,10 @@ jobs:
             --title "Wanderer ${{ github.ref_name }}" --notes-file - <<'EOF'
           Builds of Wanderer for Windows (VST3 + app), macOS (VST3 + Audio Unit + app, universal) and Linux (VST3 + app).
 
+          New in 0.1.5: a preset you save keeps the ARP tab's pattern with its ON and LATCH beside every control of the
+          sound, so a bank or a preset file handed to someone plays the same melody. The factory presets carry none:
+          trying them leaves your melody playing.
+
           Each package also holds the factory banks (`Banks`; the plugin carries them and writes them out by itself)
           and the skins (`Skins`): copy the `Skins` folder into `Documents/Wanderer` and choose one under MASTER > Skin.
 

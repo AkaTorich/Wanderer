@@ -87,9 +87,11 @@ namespace wanderer
 
     bool storedInPreset (int param)
     {
+        // a preset keeps what makes the sound and what is played (FINE TUNE and KEY TRANSPOSE too, so a preset handed
+        // on plays in the same key); the headphones' level, the panel's light and POWER are the room's, not the sound's
         switch (param)
         {
-            case kFineTune: case kHeadphoneVolume: case kPanelBrightness: case kPower: case kKeyTranspose:
+            case kHeadphoneVolume: case kPanelBrightness: case kPower:
                 return false;
             default:
                 return true;

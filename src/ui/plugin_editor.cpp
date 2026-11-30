@@ -375,6 +375,13 @@ namespace wanderer
         for (auto* lever : levers)
             lever->sync();
 
+        // a preset brought the ARP tab's pattern: the tab shows it
+        if (const int loads = processor.arpLoads.load(); loads != seenArpLoads)
+        {
+            seenArpLoads = loads;
+            arp.loadFromSequencer();
+        }
+
         // a message of the PRESETS tab: on the display (as the instrument says it) and on the strip's right end,
         // which is in sight on every tab, for two seconds
         if (processor.messages != seenMessages)

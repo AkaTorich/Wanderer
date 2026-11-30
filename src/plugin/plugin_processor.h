@@ -90,6 +90,8 @@ namespace wanderer
         void say (const juce::String& text) override        { message = text; ++messages; }
         juce::String message;
         int messages = 0;
+        // counts up whenever a preset brought the ARP tab's pattern: the window reads the tab anew
+        std::atomic<int> arpLoads { 0 };
 
         // For the MIDI lamp: true once after notes or controllers came in
         bool takeMidiActivity() { return midiActivity.exchange (false); }

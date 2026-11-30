@@ -218,10 +218,12 @@ namespace wanderer
 
     Preset WandererProcessor::panelSound() const
     {
+        // the sound and the ARP tab whole (its pattern, ON, LATCH): what a preset handed on needs to play the same
         Preset sound;
         sound.name = presetName();
         const Patch patch = reader.read();
         sound.values.assign (patch.begin(), patch.end());
+        sound.extra = sequencer.toXml()->toString (juce::XmlElement::TextFormat().singleLine().withoutHeader());
         return sound;
     }
 
@@ -231,6 +233,13 @@ namespace wanderer
         for (int i = 0; i < kNumParams; ++i)
             if (storedInPreset (i))
                 setParam (apvts, i, sound.values[(size_t) i]);
+        // the ARP tab as the preset keeps it (a factory preset has none: the tab stays as it is)
+        if (sound.extra.isNotEmpty())
+            if (const auto arp = juce::parseXML (sound.extra))
+            {
+                sequencer.fromXml (*arp);
+                arpLoads.fetch_add (1);
+            }
     }
 
     bool WandererProcessor::panelEdited() const
